@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError();
+});
+
+class ThemeNotifier extends StateNotifier<ThemeMode> {
+  final SharedPreferences _prefs;
+  static const String _key = 'theme_mode';
+
+  ThemeNotifier(this._prefs) : super(ThemeMode.dark) {
+    _loadTheme();
+  }
+
+  void _loadTheme() {
+    final mode = _prefs.getString(_key);
+    if (mode == 'light') {
+      state = ThemeMode.light;
+    } else if (mode == 'dark') {
+      state = ThemeMode.dark;
+    } else {
+      state = ThemeMode.system;
+    }
+  }
+
+  Future<void> toggleTheme() async {
+    if (state == ThemeMode.dark) {
+      state = ThemeMode.light;
+      await _prefs.setString(_key, 'light');
+    } else {
+      state = ThemeMode.dark;
+      await _prefs.setString(_key, 'dark');
+    }
+  }
+
+  Future<void> setTheme(ThemeMode mode) async {
+    state = mode;
+    await _prefs.setString(_key, mode.name);
+  }
+}
+
+final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeMode>((ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  return ThemeNotifier(prefs);
+});

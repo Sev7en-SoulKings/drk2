@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to get user role
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Helper function to check if report is expired
+    function isReportExpired(report) {
+      return request.time > report.data.expiresAt;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      // Users can read their own data
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Only authenticated users can create their own user document
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Users can update their own data (except role)
+      allow update: if isAuthenticated() && 
+        request.auth.uid == userId &&
+        request.resource.data.role == resource.data.role;
+    }
+
+    // Helper function to get user email
+    function getUserEmail() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.email;
+    }
+
+    // Reports collection
+    match /reports/{reportId} {
+      // Employees: read own reports and assigned reports (non-expired)
+      // Managers: read all (non-expired), comment, email & assign
+      // Owners: read all (non-expired)
+      // Auto-hide expired reports
+      allow read: if isAuthenticated() && (
+        !isReportExpired(resource) && (
+          resource.data.submittedBy.uid == request.auth.uid ||
+          (getUserRole() == 'employee' && resource.data.assignedToEmail == getUserEmail()) ||
+          getUserRole() == 'manager' ||
+          getUserRole() == 'owner'
+        )
+      );
+      
+      // Employees can create reports
+      allow create: if isAuthenticated() && 
+        getUserRole() == 'employee' &&
+        request.resource.data.submittedBy.uid == request.auth.uid &&
+        request.resource.data.role == 'employee';
+      
+      // Employees can update their own non-expired reports
+      // Managers can update any non-expired report (for comments, email status, and assignment)
+      allow update: if isAuthenticated() && (
+        !isReportExpired(resource) && (
+          (getUserRole() == 'employee' && 
+           resource.data.submittedBy.uid == request.auth.uid) ||
+          getUserRole() == 'manager'
+        )
+      );
+      
+      // Only managers can delete reports
+      allow delete: if isAuthenticated() && getUserRole() == 'manager';
+    }
+
+    // Manager Notes collection
+    match /manager_notes/{noteId} {
+      // Managers can read all notes
+      // Owners can read all notes
+      allow read: if isAuthenticated() && (
+        getUserRole() == 'manager' ||
+        getUserRole() == 'owner'
+      );
+      
+      // Owners can create notes
+      allow create: if isAuthenticated() && getUserRole() == 'owner';
+      
+      // Managers can delete notes
+      allow delete: if isAuthenticated() && getUserRole() == 'manager';
+    }
+
+    // Analytics collection
+    match /analytics/{analyticsId} {
+      // Managers and Owners can read analytics
+      allow read: if isAuthenticated() && (
+        getUserRole() == 'manager' ||
+        getUserRole() == 'owner'
+      );
+      
+      // Only managers can create/update analytics
+      allow create, update: if isAuthenticated() && getUserRole() == 'manager';
+      
+      // Only managers can delete analytics
+      allow delete: if isAuthenticated() && getUserRole() == 'manager';
+    }
+  }
+}
