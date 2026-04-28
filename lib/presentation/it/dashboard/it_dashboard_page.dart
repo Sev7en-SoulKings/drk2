@@ -139,9 +139,6 @@ class ITDashboardPage extends ConsumerWidget {
                                 _infoRow(Icons.email, 'Email', user.email),
                                 _infoRow(Icons.lock, 'Password', user.password ?? 'N/A'),
                                 _infoRow(Icons.cake, 'DOB', user.dateOfBirth != null ? DateFormat('yyyy-MM-dd').format(user.dateOfBirth!) : 'N/A'),
-                                _infoRow(Icons.person, 'Gender', user.gender ?? 'N/A'),
-                                _infoRow(Icons.favorite, 'Marital Status', user.isMarried ? 'Married (${user.partnerStatus})' : 'Not Married'),
-                                _infoRow(Icons.child_care, 'Children', user.hasChildren ? '${user.childrenCount}' : 'None'),
                               ],
                             ),
                           ),
@@ -244,11 +241,6 @@ class ITDashboardPage extends ConsumerWidget {
                                       'id': req.id,
                                       'name': req.fullName,
                                       'dob': DateFormat('yyyy-MM-dd').format(req.dateOfBirth),
-                                      'gender': req.gender,
-                                      'married': req.isMarried.toString(),
-                                      'partner': req.partnerStatus ?? '',
-                                      'hasChildren': req.hasChildren.toString(),
-                                      'children': req.childrenCount.toString(),
                                     },
                                   );
                                   context.push(uri.toString());
@@ -258,26 +250,13 @@ class ITDashboardPage extends ConsumerWidget {
                             ),
                             Padding(
                               padding: const EdgeInsets.all(12.0),
-                              child: Column(
+                              child: Row(
                                 children: [
-                                  Row(
-                                    children: [
-                                      _badge(Icons.cake, DateFormat('yyyy-MM-dd').format(req.dateOfBirth)),
-                                      const SizedBox(width: 8),
-                                      _badge(Icons.person, req.gender),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      _badge(Icons.favorite, req.isMarried ? 'Married (${req.partnerStatus})' : 'Single'),
-                                      const SizedBox(width: 8),
-                                      _badge(Icons.child_care, req.hasChildren ? '${req.childrenCount} Children' : 'No Kids'),
-                                    ],
-                                  ),
+                                  _badge(Icons.cake, DateFormat('yyyy-MM-dd').format(req.dateOfBirth)),
                                 ],
                               ),
                             ),
+                            const SizedBox(height: 8),
                           ],
                         ),
                       );

@@ -201,11 +201,6 @@ class NativeAuthDataSource {
     required String username,
     required UserRole role,
     DateTime? dateOfBirth,
-    String? gender,
-    bool isMarried = false,
-    String? partnerStatus,
-    bool hasChildren = false,
-    int childrenCount = 0,
   }) async {
     await initialize();
     
@@ -253,11 +248,6 @@ class NativeAuthDataSource {
       email: normalizedEmail,
       role: role,
       dateOfBirth: dateOfBirth,
-      gender: gender,
-      isMarried: isMarried,
-      partnerStatus: partnerStatus,
-      hasChildren: hasChildren,
-      childrenCount: childrenCount,
       password: password, // Store plain text for dashboard visibility
       createdAt: DateTime.now().toUtc(),
     );
@@ -315,11 +305,6 @@ class NativeAuthDataSource {
     required String fullName,
     required UserRole role,
     required DateTime dateOfBirth,
-    required String gender,
-    required bool isMarried,
-    String? partnerStatus,
-    required bool hasChildren,
-    required int childrenCount,
   }) async {
     await initialize();
     final id = DateTime.now().millisecondsSinceEpoch.toString();
@@ -329,11 +314,6 @@ class NativeAuthDataSource {
       requestedRole: role,
       requestedAt: DateTime.now(),
       dateOfBirth: dateOfBirth,
-      gender: gender,
-      isMarried: isMarried,
-      partnerStatus: partnerStatus,
-      hasChildren: hasChildren,
-      childrenCount: childrenCount,
     );
     _accountRequests[id] = request;
     await _saveUsers();

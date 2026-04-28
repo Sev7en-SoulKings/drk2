@@ -24,22 +24,12 @@ class RequestNotifier extends StateNotifier<AsyncValue<List<AccountRequest>>> {
     required String fullName,
     required UserRole role,
     required DateTime dateOfBirth,
-    required String gender,
-    required bool isMarried,
-    String? partnerStatus,
-    required bool hasChildren,
-    required int childrenCount,
   }) async {
     try {
       await _dataSource.addAccountRequest(
         fullName: fullName,
         role: role,
         dateOfBirth: dateOfBirth,
-        gender: gender,
-        isMarried: isMarried,
-        partnerStatus: partnerStatus,
-        hasChildren: hasChildren,
-        childrenCount: childrenCount,
       );
       await getRequests();
     } catch (e) {

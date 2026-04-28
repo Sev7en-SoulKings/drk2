@@ -135,7 +135,6 @@ class _HRDashboardPageState extends ConsumerState<HRDashboardPage> {
                                 _detailRow('Email', user.email),
                                 _detailRow('Age', '${user.age} years'),
                                 _detailRow('Password', user.password ?? 'N/A'),
-                                _detailRow('Family', '${user.isMarried ? "Married" : "Single"} | ${user.hasChildren ? "${user.childrenCount} Kids" : "No Kids"}'),
                                 const Divider(),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

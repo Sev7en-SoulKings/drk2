@@ -64,11 +64,6 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
     required String username,
     required UserRole role,
     DateTime? dateOfBirth,
-    String? gender,
-    bool isMarried = false,
-    String? partnerStatus,
-    bool hasChildren = false,
-    int childrenCount = 0,
   }) async {
     state = const AsyncValue.loading();
     try {
@@ -80,11 +75,6 @@ class AuthNotifier extends StateNotifier<AsyncValue<User?>> {
         username: username,
         role: role,
         dateOfBirth: dateOfBirth,
-        gender: gender,
-        isMarried: isMarried,
-        partnerStatus: partnerStatus,
-        hasChildren: hasChildren,
-        childrenCount: childrenCount,
       );
       state = AsyncValue.data(user);
     } catch (e, stackTrace) {

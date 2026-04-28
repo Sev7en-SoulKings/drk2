@@ -29,22 +29,20 @@ class _ITLoginPageState extends ConsumerState<ITLoginPage> {
     if (!_formKey.currentState!.validate()) return;
 
     final authNotifier = ref.read(authNotifierProvider.notifier);
-    try {
-      await authNotifier.signIn(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
+    await authNotifier.signIn(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+    
+    if (mounted) {
+      final authState = ref.read(authNotifierProvider);
       
-      if (mounted) {
-        context.go(AppConstants.itDashboardRoute);
-      }
-    } catch (e) {
-      if (mounted) {
+      if (authState.hasError) {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Access Denied'),
-            content: const Text('Wrong password, please try again'),
+            content: const Text('Wrong password! please try again'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
@@ -53,6 +51,11 @@ class _ITLoginPageState extends ConsumerState<ITLoginPage> {
             ],
           ),
         );
+        return;
+      }
+
+      if (authState.value != null) {
+        context.go(AppConstants.itDashboardRoute);
       }
     }
   }

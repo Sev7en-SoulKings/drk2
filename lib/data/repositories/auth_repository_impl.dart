@@ -23,11 +23,6 @@ class AuthRepositoryImpl implements AuthRepository {
     required String username,
     required UserRole role,
     DateTime? dateOfBirth,
-    String? gender,
-    bool isMarried = false,
-    String? partnerStatus,
-    bool hasChildren = false,
-    int childrenCount = 0,
   }) =>
       _dataSource.signUpWithEmailAndPassword(
         email: email,
@@ -37,11 +32,6 @@ class AuthRepositoryImpl implements AuthRepository {
         username: username,
         role: role,
         dateOfBirth: dateOfBirth,
-        gender: gender,
-        isMarried: isMarried,
-        partnerStatus: partnerStatus,
-        hasChildren: hasChildren,
-        childrenCount: childrenCount,
       );
 
   @override

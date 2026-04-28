@@ -24,17 +24,10 @@ class _SignupPageState extends ConsumerState<SignupPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _childrenController = TextEditingController(text: '0');
-  
   DateTime? _dateOfBirth;
   UserRole? _selectedRole;
   String? _requestId;
   
-  // Biographical Information
-  String _gender = 'male';
-  bool _isMarried = false;
-  String _partnerStatus = 'alive';
-  bool _hasChildren = false;
 
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
@@ -58,17 +51,12 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         if (names.isNotEmpty) _firstNameController.text = names[0];
         if (names.length > 1) _lastNameController.text = names.sublist(1).join(' ');
       }
-      
-      // Load other bio info from request
+
+      // Load DOB from request
       final dobStr = uri.queryParameters['dob'];
       if (dobStr != null && dobStr.isNotEmpty) {
         _dateOfBirth = DateFormat('yyyy-MM-dd').parse(dobStr);
       }
-      _gender = uri.queryParameters['gender'] ?? 'male';
-      _isMarried = uri.queryParameters['married'] == 'true';
-      _partnerStatus = uri.queryParameters['partner'] ?? 'alive';
-      _hasChildren = uri.queryParameters['hasChildren'] == 'true';
-      _childrenController.text = uri.queryParameters['children'] ?? '0';
     }
   }
 
@@ -80,9 +68,9 @@ class _SignupPageState extends ConsumerState<SignupPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
-    _childrenController.dispose();
     super.dispose();
   }
+
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -104,6 +92,15 @@ class _SignupPageState extends ConsumerState<SignupPage> {
       return;
     }
 
+    if (_dateOfBirth != null && _dateOfBirth!.year < 1955) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Age is not realistic'), backgroundColor: Colors.red),
+        );
+      }
+      return;
+    }
+
     final authNotifier = ref.read(authNotifierProvider.notifier);
     try {
       await authNotifier.signUp(
@@ -114,11 +111,6 @@ class _SignupPageState extends ConsumerState<SignupPage> {
         username: _usernameController.text.trim(),
         role: _selectedRole!,
         dateOfBirth: _dateOfBirth,
-        gender: _gender,
-        isMarried: _isMarried,
-        partnerStatus: _isMarried ? _partnerStatus : null,
-        hasChildren: _hasChildren,
-        childrenCount: _hasChildren ? int.tryParse(_childrenController.text) ?? 0 : 0,
       );
 
       final state = ref.read(authNotifierProvider);
@@ -241,72 +233,6 @@ class _SignupPageState extends ConsumerState<SignupPage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
-
-              // Biographical Section
-              // ... (unchanged)
-              const Text(
-                'Biographical Information',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                initialValue: _gender,
-                decoration: const InputDecoration(
-                  labelText: 'Gender',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.person),
-                ),
-                items: ['male', 'female', 'other'].map((g) => DropdownMenuItem(
-                  value: g,
-                  child: Text(g.toUpperCase()),
-                )).toList(),
-                onChanged: (v) => setState(() => _gender = v!),
-              ),
-              const SizedBox(height: 16),
-              
-              SwitchListTile(
-                title: const Text('Is Married'),
-                subtitle: const Text('Check if the user is currently married'),
-                value: _isMarried,
-                onChanged: (v) => setState(() => _isMarried = v),
-                secondary: const Icon(Icons.favorite),
-                contentPadding: EdgeInsets.zero,
-              ),
-              if (_isMarried) ...[
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: _partnerStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'Partner Status',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.people),
-                  ),
-                  items: ['alive', 'deceased'].map((s) => DropdownMenuItem(
-                    value: s,
-                    child: Text(s.toUpperCase()),
-                  )).toList(),
-                  onChanged: (v) => setState(() => _partnerStatus = v!),
-                ),
-              ],
-              const SizedBox(height: 8),
-              SwitchListTile(
-                title: const Text('Has Children'),
-                subtitle: const Text('Check if the user has any children'),
-                value: _hasChildren,
-                onChanged: (v) => setState(() => _hasChildren = v),
-                secondary: const Icon(Icons.child_care),
-                contentPadding: EdgeInsets.zero,
-              ),
-              if (_hasChildren) ...[
-                const SizedBox(height: 8),
-                _buildTextField(
-                  controller: _childrenController,
-                  label: 'Number of Children',
-                  icon: Icons.numbers,
-                  keyboardType: TextInputType.number,
-                ),
-              ],
               const SizedBox(height: 24),
               
               // Passwords

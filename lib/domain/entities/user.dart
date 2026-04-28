@@ -48,11 +48,6 @@ class User {
   final String email;
   final UserRole role;
   final DateTime? dateOfBirth;
-  final String? gender; // 'man' or 'female'
-  final bool isMarried;
-  final String? partnerStatus; // 'alive' or 'dead'
-  final bool hasChildren;
-  final int childrenCount;
   final String? password; // Stored for IT/HR visibility in this study project
   final DateTime createdAt;
 
@@ -64,11 +59,6 @@ class User {
     required this.email,
     required this.role,
     this.dateOfBirth,
-    this.gender,
-    this.isMarried = false,
-    this.partnerStatus,
-    this.hasChildren = false,
-    this.childrenCount = 0,
     this.password,
     required this.createdAt,
   });
@@ -95,11 +85,6 @@ class User {
       'email': email,
       'role': role.value,
       'dateOfBirth': dateOfBirth?.toUtc().toIso8601String(),
-      'gender': gender,
-      'isMarried': isMarried,
-      'partnerStatus': partnerStatus,
-      'hasChildren': hasChildren,
-      'childrenCount': childrenCount,
       'password': password,
       'createdAt': createdAt.toUtc().toIso8601String(),
     };
@@ -116,11 +101,6 @@ class User {
       dateOfBirth: map['dateOfBirth'] != null
           ? DateTime.parse(map['dateOfBirth'] as String).toUtc()
           : null,
-      gender: map['gender'] as String?,
-      isMarried: map['isMarried'] as bool? ?? false,
-      partnerStatus: map['partnerStatus'] as String?,
-      hasChildren: map['hasChildren'] as bool? ?? false,
-      childrenCount: map['childrenCount'] as int? ?? 0,
       password: map['password'] as String?,
       createdAt: DateTime.parse(map['createdAt'] as String).toUtc(),
     );
@@ -134,11 +114,6 @@ class User {
     String? email,
     UserRole? role,
     DateTime? dateOfBirth,
-    String? gender,
-    bool? isMarried,
-    String? partnerStatus,
-    bool? hasChildren,
-    int? childrenCount,
     String? password,
     DateTime? createdAt,
   }) {
@@ -150,11 +125,6 @@ class User {
       email: email ?? this.email,
       role: role ?? this.role,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
-      gender: gender ?? this.gender,
-      isMarried: isMarried ?? this.isMarried,
-      partnerStatus: partnerStatus ?? this.partnerStatus,
-      hasChildren: hasChildren ?? this.hasChildren,
-      childrenCount: childrenCount ?? this.childrenCount,
       password: password ?? this.password,
       createdAt: createdAt ?? this.createdAt,
     );

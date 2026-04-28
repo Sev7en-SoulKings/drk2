@@ -23,12 +23,6 @@ class SignUpUseCase {
     required String lastName,
     required String username,
     required UserRole role,
-    DateTime? dateOfBirth,
-    String? gender,
-    bool isMarried = false,
-    String? partnerStatus,
-    bool hasChildren = false,
-    int childrenCount = 0,
   }) {
     return repository.signUpWithEmailAndPassword(
       email: email,
@@ -37,12 +31,6 @@ class SignUpUseCase {
       lastName: lastName,
       username: username,
       role: role,
-      dateOfBirth: dateOfBirth,
-      gender: gender,
-      isMarried: isMarried,
-      partnerStatus: partnerStatus,
-      hasChildren: hasChildren,
-      childrenCount: childrenCount,
     );
   }
 }

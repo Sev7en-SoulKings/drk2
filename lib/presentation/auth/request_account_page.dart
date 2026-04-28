@@ -17,12 +17,8 @@ class RequestAccountPage extends ConsumerStatefulWidget {
 class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _childrenController = TextEditingController(text: '0');
   UserRole? _selectedRole;
   DateTime? _dateOfBirth;
-  bool _isMarried = false;
-  String _partnerStatus = 'alive';
-  bool _hasChildren = false;
 
   @override
   void didChangeDependencies() {
@@ -37,9 +33,9 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
   @override
   void dispose() {
     _nameController.dispose();
-    _childrenController.dispose();
     super.dispose();
   }
+
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -56,10 +52,21 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
   }
 
   Future<void> _handleSubmit() async {
-    if (!_formKey.currentState!.validate() || _selectedRole == null || _dateOfBirth == null) {
-      if (_dateOfBirth == null) {
+    if (!_formKey.currentState!.validate() || _selectedRole == null) {
+      return;
+    }
+
+    if (_dateOfBirth == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select your date of birth')),
+      );
+      return;
+    }
+
+    if (_dateOfBirth!.year < 1955) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select your date of birth')),
+          const SnackBar(content: Text('Age is not realistic'), backgroundColor: Colors.red),
         );
       }
       return;
@@ -70,11 +77,6 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
       fullName: _nameController.text.trim(),
       role: _selectedRole!,
       dateOfBirth: _dateOfBirth!,
-      gender: 'male', // Default or handle elsewhere
-      isMarried: _isMarried,
-      partnerStatus: _isMarried ? _partnerStatus : null,
-      hasChildren: _hasChildren,
-      childrenCount: _hasChildren ? int.tryParse(_childrenController.text) ?? 0 : 0,
     );
 
     if (mounted) {
@@ -103,7 +105,7 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'Personal & Family Information',
+                'Account Request Details',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
@@ -132,8 +134,6 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
                   return null;
                 },
               ),
-              const SizedBox(height: 16),
-
               // Date of Birth
               InkWell(
                 onTap: () => _selectDate(context),
@@ -150,58 +150,6 @@ class _RequestAccountPageState extends ConsumerState<RequestAccountPage> {
                   ),
                 ),
               ),
-              // Marital Status
-              SwitchListTile(
-                title: const Text('Are you married?'),
-                value: _isMarried,
-                secondary: const Icon(Icons.favorite),
-                contentPadding: EdgeInsets.zero,
-                onChanged: (v) => setState(() => _isMarried = v),
-              ),
-              if (_isMarried) ...[
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: _partnerStatus,
-                  decoration: const InputDecoration(
-                    labelText: 'Partner Status',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.people),
-                  ),
-                  items: ['alive', 'deceased'].map((s) => DropdownMenuItem(
-                    value: s,
-                    child: Text(s.toUpperCase()),
-                  )).toList(),
-                  onChanged: (v) => setState(() => _partnerStatus = v!),
-                ),
-              ],
-              const SizedBox(height: 16),
-              
-              // Children
-              SwitchListTile(
-                title: const Text('Do you have kids?'),
-                value: _hasChildren,
-                secondary: const Icon(Icons.child_care),
-                contentPadding: EdgeInsets.zero,
-                onChanged: (v) => setState(() => _hasChildren = v),
-              ),
-              if (_hasChildren) ...[
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _childrenController,
-                  decoration: const InputDecoration(
-                    labelText: 'Number of Children',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.numbers),
-                  ),
-                  keyboardType: TextInputType.number,
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Required';
-                    if (int.tryParse(v) == null) return 'Invalid number';
-                    return null;
-                  },
-                ),
-              ],
-
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _handleSubmit,
